@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Journal Pro - Track, Analyze, Improve</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: #1a1f3a;
+            border-bottom: 2px solid #2d3748;
+            overflow-x: auto;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+        }
+
+        .nav-btn.active {
+            background: #6366f1;
+            color: white;
+        }
+
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #f1f5f9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.positive {
+            border: 2px solid #10b981;
+        }
+
+        .stat-card.negative {
+            border: 2px solid #ef4444;
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #f1f5f9;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-container {
+            background: #1e293b;
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #f1f5f9;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.5);
+            color: #f1f5f9;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(51, 65, 85, 0.5);
+        }
+
+        .submit-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .item-card {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #6366f1;
+            transition: all 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .item-card.win {
+            border-left-color: #10b981;
+        }
+
+        .item-card.loss {
+            border-left-color: #ef4444;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .delete-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .footer {
+            background: #1a1f3a;
+            padding: 1.5rem;
+            text-align: center;
+            color: #94a3b8;
+            border-top: 2px solid #2d3748;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .main {
+                padding: 1rem;
+            }
+            .stats-grid,
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>📊 Trading Journal Pro</h1>
+        <p class="tagline">Track. Analyze. Improve.</p>
+    </header>
+
+    <nav class="nav">
+        <button class="nav-btn active" onclick="showTab('dashboard')">🏠 Dashboard</button>
+        <button class="nav-btn" onclick="showTab('trades')">📈 Trade Log</button>
+        <button class="nav-btn" onclick="showTab('journal')">📝 Daily Journal</button>
+        <button class="nav-btn" onclick="showTab('analytics')">📊 Analytics</button>
+    </nav>
+
+    <main class="main">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2 class="section-title">📊 Dashboard Overview</h2>
+            <div class="stats-grid" id="dashboardStats"></div>
+            <div id="recentActivity"></div>
+        </div>
+
+        <!-- Trade Log Tab -->
+        <div id="trades" class="tab-content">
+            <h2 class="section-title">📈 Trade Log</h2>
+            <div class="form-container">
+                <h3 class="form-title">Log New Trade</h3>
+                <form id="tradeForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Symbol *</label>
+                            <input type="text" id="symbol" placeholder="e.g., AAPL, TSLA" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Type *</label>
+                            <select id="type">
+                                <option value="Long">Long</option>
+                                <option value="Short">Short</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Entry Price *</label>
+                            <input type="number" step="0.01" id="entry" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Exit Price *</label>
+                            <input type="number" step="0.01" id="exit" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" placeholder="100">
+                        </div>
+                        <div class="form-group">
+                            <label>P&L *</label>
+                            <input type="number" step="0.01" id="pnl" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Setup</label>
+                            <input type="text" id="setup" placeholder="e.g., Breakout, Pullback">
+                        </div>
+                        <div class="form-group">
+                            <label>Emotion</label>
+                            <select id="emotion">
+                                <option value="😎 Confident">😎 Confident</option>
+                                <option value="😐 Neutral" selected>😐 Neutral</option>
+                                <option value="😰 Anxious">😰 Anxious</option>
+                                <option value="🤯 FOMO">🤯 FOMO</option>
+                                <option value="🎯 Disciplined">🎯 Disciplined</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Trade Notes</label>
+                        <textarea id="notes" placeholder="What went well? What could be improved?" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">✅ Log Trade</button>
+                </form>
+            </div>
+            <div id="tradesList"></div>
+        </div>
+
+        <!-- Daily Journal Tab -->
+        <div id="journal" class="tab-content">
+            <h2 class="section-title">📝 Daily Journal</h2>
+            <div class="form-container">
+                <h3 class="form-title">Today's Entry</h3>
+                <form id="journalForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>How are you feeling?</label>
+                            <select id="mood">
+                                <option value="😊 Great">😊 Great</option>
+                                <option value="😃 Good" selected>😃 Good</option>
+                                <option value="😐 Neutral">😐 Neutral</option>
+                                <option value="😟 Stressed">😟 Stressed</option>
+                                <option value="😤 Frustrated">😤 Frustrated</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Market Condition</label>
+                            <select id="market">
+                                <option value="📈 Trending Up">📈 Trending Up</option>
+                                <option value="📉 Trending Down">📉 Trending Down</option>
+                                <option value="🌊 Choppy" selected>🌊 Choppy</option>
+                                <option value="↔️ Ranging">↔️ Ranging</option>
+                                <option value="⚡ Volatile">⚡ Volatile</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Daily Notes *</label>
+                        <textarea id="journalNotes" placeholder="How was your trading day? What happened?" rows="5" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Lessons Learned</label>
+                        <textarea id="lessons" placeholder="What did you learn today?" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Goals for Tomorrow</label>
+                        <textarea id="goals" placeholder="What will you focus on tomorrow?" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">✅ Save Entry</button>
+                </form>
+            </div>
+            <div id="journalsList"></div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <h2 class="section-title">📊 Detailed Analytics</h2>
+            <div id="analyticsContent"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Trading Journal Pro - Your path to consistent profitability</p>
+    </footer>
+
+    <script>
+        // Data storage
+        let trades = JSON.parse(localStorage.getItem('trades')) || [];
+        let journals = JSON.parse(localStorage.getItem('journals')) || [];
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'trades') renderTrades();
+            if (tabName === 'journal') renderJournals();
+            if (tabName === 'analytics') renderAnalytics();
+        }
+
+        // Trade form submission
+        document.getElementById('tradeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const trade = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                symbol: document.getElementById('symbol').value,
+                type: document.getElementById('type').value,
+                entry: parseFloat(document.getElementById('entry').value),
+                exit: parseFloat(document.getElementById('exit').value),
+                quantity: document.getElementById('quantity').value,
+                pnl: parseFloat(document.getElementById('pnl').value),
+                setup: document.getElementById('setup').value,
+                emotion: document.getElementById('emotion').value,
+                notes: document.getElementById('notes').value
+            };
+            trades.unshift(trade);
+            localStorage.setItem('trades', JSON.stringify(trades));
+            document.getElementById('tradeForm').reset();
+            renderTrades();
+            alert('✅ Trade logged successfully!');
+        });
+
+        // Journal form submission
+        document.getElementById('journalForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const journal = {
+                id: Date.now(),
+                date: new Date().toISOString(),
+                mood: document.getElementById('mood').value,
+                market: document.getElementById('market').value,
+                notes: document.getElementById('journalNotes').value,
+                lessons: document.getElementById('lessons').value,
+                goals: document.getElementById('goals').value
+            };
+            journals.unshift(journal);
+            localStorage.setItem('journals', JSON.stringify(journals));
+            document.getElementById('journalForm').reset();
+            renderJournals();
+            alert('✅ Journal entry saved!');
+        });
+
+        // Render functions
+        function renderDashboard() {
+            const stats = calculateStats();
+            const statsHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-value">${stats.totalTrades}</div>
+                    <div class="stat-label">Total Trades</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value">${stats.winRate}%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-card ${stats.totalPnL >= 0 ? 'positive' : 'negative'}">
+                    <div class="stat-icon">${stats.totalPnL >= 0 ? '💰' : '📉'}</div>
+                    <div class="stat-value">$${stats.totalPnL}</div>
+                    <div class="stat-label">Total P&L</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-value">${stats.profitFactor}</div>
+                    <div class="stat-label">Profit Factor</div>
+                </div>
+            `;
+            document.getElementById('dashboardStats').innerHTML = statsHTML;
+
+            const recentHTML = `
+                <div class="form-container">
+                    <h3 class="form-title">Recent Activity</h3>
+                    ${trades.length === 0 ? '<div class="empty-state"><div class="empty-icon">📊</div><p>No trades yet. Start logging!</p></div>' : 
+                    trades.slice(0, 5).map(t => `
+                        <div style="padding: 1rem; background: rgba(30,41,59,0.5); border-radius: 8px; margin-bottom: 0.5rem; border-left: 3px solid ${t.pnl >= 0 ? '#10b981' : '#ef4444'}">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 700; font-size: 1.1rem;">${t.symbol}</span>
+                                <span style="font-weight: 700; color: ${t.pnl >= 0 ? '#10b981' : '#ef4444'}">$${t.pnl}</span>
+                            </div>
+                            <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 0.25rem;">
+                                ${t.type} • ${new Date(t.date).toLocaleDateString()}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('recentActivity').innerHTML = recentHTML;
+        }
+
+        function renderTrades() {
+            if (trades.length === 0) {
+                document.getElementById('tradesList').innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p>No trades logged yet. Start tracking your trades above!</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="form-container">
+                    <h3 class="form-title">Trade History (${trades.length})</h3>
+                    <div class="items-grid">
+                        ${trades.map(t => `
+                            <div class="item-card ${t.pnl >= 0 ? 'win' : 'loss'}">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 700;">${t.symbol}</div>
+                                    <div style="padding: 0.25rem 0.75rem; border-radius: 20px; background: #6366f1; color: white; font-size: 0.85rem;">${t.type}</div>
+                                </div>
+                                <div style="padding: 1rem; background: rgba(15,23,42,0.5); border-radius: 8px; margin-bottom: 1rem;">
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span style="color: #94a3b8;">P&L:</span>
+                                        <span style="font-size: 1.5rem; font-weight: 700; color: ${t.pnl >= 0 ? '#10b981' : '#ef4444'}">$${t.pnl}</span>
+                                    </div>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: #94a3b8;">Entry:</span><span style="color: #cbd5e1; font-weight: 600;">$${t.entry}</span></div>
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: #94a3b8;">Exit:</span><span style="color: #cbd5e1; font-weight: 600;">$${t.exit}</span></div>
+                                    ${t.quantity ? `<div style="display: flex; justify-content: space-between;"><span style="color: #94a3b8;">Qty:</span><span style="color: #cbd5e1; font-weight: 600;">${t.quantity}</span></div>` : ''}
+                                    ${t.setup ? `<div style="display: flex; justify-content: space-between;"><span style="color: #94a3b8;">Setup:</span><span style="color: #cbd5e1; font-weight: 600;">${t.setup}</span></div>` : ''}
+                                    <div style="display: flex; justify-content: space-between;"><span style="color: #94a3b8;">Emotion:</span><span style="color: #cbd5e1; font-weight: 600;">${t.emotion}</span></div>
+                                </div>
+                                ${t.notes ? `<div style="padding: 1rem; background: rgba(15,23,42,0.5); border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; color: #cbd5e1;"><strong>Notes:</strong> ${t.notes}</div>` : ''}
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid #334155;">
+                                    <span style="font-size: 0.85rem; color: #64748b;">${new Date(t.date).toLocaleDateString()}</span>
+                                    <button class="delete-btn" onclick="deleteTrade(${t.id})">🗑️ Delete</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('tradesList').innerHTML = html;
+        }
+
+        function renderJournals() {
+            if (journals.length === 0) {
+                document.getElementById('journalsList').innerHTML = '<div class="empty-state"><div class="empty-icon">📖</div><p>No journal entries yet. Start journaling your trading journey!</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="form-container">
+                    <h3 class="form-title">Journal History (${journals.length})</h3>
+                    <div class="items-grid">
+                        ${journals.map(j => `
+                            <div class="item-card" style="border-left-color: #8b5cf6;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 2px solid #334155;">
+                                    <div style="font-size: 1.5rem; font-weight: 700;">${j.mood}</div>
+                                    <div style="font-size: 0.9rem; color: #94a3b8;">${new Date(j.date).toLocaleDateString('en-US', {weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'})}</div>
+                                </div>
+                                <div style="padding: 0.75rem; background: rgba(15,23,42,0.5); border-radius: 8px; margin-bottom: 1rem;">
+                                    <span style="color: #94a3b8;">Market:</span> <span style="color: #cbd5e1; font-weight: 600;">${j.market}</span>
+                                </div>
+                                <div style="margin-bottom: 1rem;">
+                                    <div style="font-size: 0.95rem; font-weight: 600; color: #8b5cf6; margin-bottom: 0.5rem;">📝 Daily Notes</div>
+                                    <div style="padding: 1rem; background: rgba(15,23,42,0.5); border-radius: 8px; color: #cbd5e1; line-height: 1.6;">${j.notes}</div>
+                                </div>
+                                ${j.lessons ? `<div style="margin-bottom: 1rem;"><div style="font-size: 0.95rem; font-weight: 600; color: #8b5cf6; margin-bottom: 0.5rem;">💡 Lessons Learned</div><div style="padding: 1rem; background: rgba(15,23,42,0.5); border-radius: 8px; color: #cbd5e1; line-height: 1.6;">${j.lessons}</div></div>` : ''}
+                                ${j.goals ? `<div style="margin-bottom: 1rem;"><div style="font-size: 0.95rem; font-weight: 600; color: #8b5cf6; margin-bottom: 0.5rem;">🎯 Goals for Tomorrow</div><div style="padding: 1rem; background: rgba(15,23,42,0.5); border-radius: 8px; color: #cbd5e1; line-height: 1.6;">${j.goals}</div></div>` : ''}
+                                <div style="display: flex; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid #334155;">
+                                    <button class="delete-btn" onclick="deleteJournal(${j.id})">🗑️ Delete</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            document.getElementById('journalsList').innerHTML = html;
+        }
+
+        function renderAnalytics() {
+            if (trades.length === 0) {
+                document.getElementById('analyticsContent').innerHTML = '<div class="empty-state"><div class="empty-icon">📈</div><p>No trades to analyze yet. Start logging trades to see your analytics!</p></div>';
+                return;
+            }
+
+            const stats = calculateDetailedStats();
+            const html = `
+                <div class="stats-grid">
+                    <div class="form-container">
+                        <h3 class="form-title">📈 Overall Performance</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Total Trades:</span>
+                                <span style="font-weight: 700; color: #f1f5f9;">${stats.totalTrades}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Winning Trades:</span>
+                                <span style="font-weight: 700; color: #10b981;">${stats.winningTrades}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Losing Trades:</span>
+                                <span style="font-weight: 700; color: #ef4444;">${stats.losingTrades}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(99,102,241,0.1); border-radius: 8px; border-left: 3px solid #6366f1;">
+                                <span style="color: #94a3b8;">Win Rate:</span>
+                                <span style="font-weight: 700; color: #f1f5f9;">${stats.winRate}%</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(99,102,241,0.1); border-radius: 8px; border-left: 3px solid #6366f1;">
+                                <span style="color: #94a3b8;">Total P&L:</span>
+                                <span style="font-weight: 700; color: ${stats.totalPnL >= 0 ? '#10b981' : '#ef4444'}">$${stats.totalPnL}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-container">
+                        <h3 class="form-title">💰 Win/Loss Analysis</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Average Win:</span>
+                                <span style="font-weight: 700; color: #10b981;">$${stats.avgWin}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Average Loss:</span>
+                                <span style="font-weight: 700; color: #ef4444;">$${stats.avgLoss}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Largest Win:</span>
+                                <span style="font-weight: 700; color: #10b981;">$${stats.largestWin}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(30,41,59,0.5); border-radius: 8px;">
+                                <span style="color: #94a3b8;">Largest Loss:</span>
+                                <span style="font-weight: 700; color: #ef4444;">$${stats.largestLoss}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(99,102,241,0.1); border-radius: 8px; border-left: 3px solid #6366f1;">
+                                <span style="color: #94a3b8;">Profit Factor:</span>
+                                <span style="font-weight: 700; color: #f1f5f9;">${stats.profitFactor}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-container" style="margin-top: 2rem;">
+                    <h3 class="form-title">💡 Key Insights</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                        ${stats.winRate >= 50 ? 
+                            `<div style="display: flex; gap: 1rem; padding: 1.5rem; border-radius: 8px; background: rgba(16,185,129,0.1); border-left: 4px solid #10b981;">
+                                <div style="font-size: 2rem;">✅</div>
+                                <div style="color: #cbd5e1; line-height: 1.6;">Great win rate of ${stats.winRate}%! You're maintaining consistency.</div>
+                            </div>` : 
+                            `<div style="display: flex; gap: 1rem; padding: 1.5rem; border-radius: 8px; background: rgba(251,191,36,0.1); border-left: 4px solid #fbbf24;">
+                                <div style="font-size: 2rem;">⚠️</div>
+                                <div style="color: #cbd5e1; line-height: 1.6;">Win rate is ${stats.winRate}%. Focus on improving trade selection.</div>
+                            </div>`
+                        }
+                        ${stats.profitFactor >= 1.5 ? 
+                            `<div style="display: flex; gap: 1rem; padding: 1.5rem; border-radius: 8px; background: rgba(16,185,129,0.1); border-left: 4px solid #10b981;">
+                                <div style="font-size: 2rem;">🎯</div>
+                                <div style="color: #cbd5e1; line-height: 1.6;">Excellent profit factor of ${stats.profitFactor}! Your wins outweigh losses.</div>
+                            </div>` : 
+                            `<div style="display: flex; gap: 1rem; padding: 1.5rem; border-radius: 8px; background: rgba(251,191,36,0.1); border-left: 4px solid #fbbf24;">
+                                <div style="font-size: 2rem;">📊</div>
+                                <div style="color: #cbd5e1; line-height: 1.6;">Profit factor is ${stats.profitFactor}. Work on risk management.</div>
+                            </div>`
+                        }
+                        ${stats.totalPnL > 0 ? 
+                            `<div style="display: flex; gap: 1rem; padding: 1.5rem; border-radius: 8px; background: rgba(16,185,129,0.1); border-left: 4px solid #10b981;">
+                                <div style="font-size: 2rem;">💰</div>
+                                <div style="color: #cbd5e1; line-height: 1.6;">You're profitable! Total P&L: $${stats.totalPnL}</div>
+                            </div>` : 
+                            `<div style="display: flex; gap: 1rem; padding: 1.5rem; border-radius: 8px; background: rgba(251,191,36,0.1); border-left: 4px solid #fbbf24;">
+                                <div style="font-size: 2rem;">📉</div>
+                                <div style="color: #cbd5e1; line-height: 1.6;">Currently down $${Math.abs(stats.totalPnL)}. Review your strategy.</div>
+                            </div>`
+                        }
+                    </div>
+                </div>
+            `;
+            document.getElementById('analyticsContent').innerHTML = html;
+        }
+
+        function calculateStats() {
+            if (trades.length === 0) return { totalTrades: 0, winRate: 0, totalPnL: 0, profitFactor: 0 };
+            
+            const wins = trades.filter(t => t.pnl > 0);
+            const losses = trades.filter(t => t.pnl < 0);
+            const winRate = ((wins.length / trades.length) * 100).toFixed(1);
+            const totalPnL = trades.reduce((sum, t) => sum + t.pnl, 0).toFixed(2);
+            const avgWin = wins.length > 0 ? wins.reduce((sum, t) => sum + t.pnl, 0) / wins.length : 0;
+            const avgLoss = losses.length > 0 ? Math.abs(losses.reduce((sum, t) => sum + t.pnl, 0) / losses.length) : 0;
+            const profitFactor = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : 0;
+
+            return { totalTrades: trades.length, winRate, totalPnL, profitFactor };
+        }
+
+        function calculateDetailedStats() {
+            const wins = trades.filter(t => t.pnl > 0);
+            const losses = trades.filter(t => t.pnl < 0);
+            const totalPnL = trades.reduce((sum, t) => sum + t.pnl, 0).toFixed(2);
+            const avgWin = wins.length > 0 ? (wins.reduce((sum, t) => sum + t.pnl, 0) / wins.length).toFixed(2) : 0;
+            const avgLoss = losses.length > 0 ? Math.abs(losses.reduce((sum, t) => sum + t.pnl, 0) / losses.length).toFixed(2) : 0;
+            const profitFactor = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : 0;
+            const largestWin = wins.length > 0 ? Math.max(...wins.map(t => t.pnl)).toFixed(2) : 0;
+            const largestLoss = losses.length > 0 ? Math.min(...losses.map(t => t.pnl)).toFixed(2) : 0;
+
+            return {
+                totalTrades: trades.length,
+                winningTrades: wins.length,
+                losingTrades: losses.length,
+                winRate: ((wins.length / trades.length) * 100).toFixed(1),
+                totalPnL,
+                avgWin,
+                avgLoss,
+                profitFactor,
+                largestWin,
+                largestLoss
+            };
+        }
+
+        function deleteTrade(id) {
+            if (confirm('Delete this trade?')) {
+                trades = trades.filter(t => t.id !== id);
+                localStorage.setItem('trades', JSON.stringify(trades));
+                renderTrades();
+            }
+        }
+
+        function deleteJournal(id) {
+            if (confirm('Delete this journal entry?')) {
+                journals = journals.filter(j => j.id !== id);
+                localStorage.setItem('journals', JSON.stringify(journals));
+                renderJournals();
+            }
+        }
+
+        // Initial render
+        renderDashboard();
+    </script>
+</body>
+</html>
